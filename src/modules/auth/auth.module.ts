@@ -7,6 +7,7 @@ import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { SECRET_KEY } from 'src/config/config';
 import { LocalStrategy } from './strategy/local.strategy';
+import { JwtStrategy } from './strategy/jwt.strategy';
 
 @Module({
   controllers: [AuthController],
@@ -19,6 +20,6 @@ import { LocalStrategy } from './strategy/local.strategy';
       }
     })
   ],
-  providers: [AuthService, UserService, PrismaService, LocalStrategy]
+  providers: [AuthService, UserService, PrismaService, LocalStrategy, JwtStrategy]
 })
 export class AuthModule {}

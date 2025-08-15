@@ -6,6 +6,7 @@ import {
 import { PrismaService } from 'src/database/prisma.service';
 import { UserEntity } from './user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
+import * as bycrypt from 'bcrypt';
 
 @Injectable()
 export class UserService {
@@ -29,11 +30,13 @@ export class UserService {
 
   async createUser(body: CreateUserDto): Promise<UserEntity | undefined> {
     try {
+      const salt = await bycrypt.genSalt();
+      const hash = await bycrypt.hash(body.password,salt);
       const newUser = await this.prisma.user.create({
         data: {
           name: body.name,
           username: body.username,
-          password: body.password,
+          password: hash,
         },
       });
       const { password, ...result } = newUser;
