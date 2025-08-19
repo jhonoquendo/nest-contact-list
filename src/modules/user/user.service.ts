@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -30,8 +31,16 @@ export class UserService {
 
   async createUser(body: CreateUserDto): Promise<UserEntity | undefined> {
     try {
+      const validation = await this.prisma.user.findFirst({
+        where: {
+          username: body.username,
+        },
+      });
+
+      if (validation) throw new BadRequestException('Este usuario ya está en uso');
+
       const salt = await bycrypt.genSalt();
-      const hash = await bycrypt.hash(body.password,salt);
+      const hash = await bycrypt.hash(body.password, salt);
       const newUser = await this.prisma.user.create({
         data: {
           name: body.name,
@@ -42,6 +51,8 @@ export class UserService {
       const { password, ...result } = newUser;
       return result;
     } catch (error) {
+      if (error instanceof BadRequestException)
+        throw new BadRequestException(error.message);
       if (error instanceof Error)
         throw new InternalServerErrorException(error.message);
     }
