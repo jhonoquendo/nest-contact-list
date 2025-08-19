@@ -9,7 +9,7 @@ export class PrismaService
   async onModuleInit() {
     try {
       await this.$connect();
-      console.log('Connected database');
+      //console.log('Connected database');
     } catch (error) {
       if (error instanceof Error)
         console.log('Error connect to database', error.message);
