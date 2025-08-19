@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
   Post,
+  Put,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -33,5 +35,17 @@ export class ContactController {
   @Post('/')
   async create(@Request() req: IRequestAuth, @Body() body: CreateContactDto) {
     return await this.contactService.createContact(req.user.userId, body);
+  }
+
+  @UseGuards(JwtGuard)
+  @Put('/:id')
+  async editContact(@Param('id', ParseIntPipe) id:number, @Body() body: CreateContactDto){
+    return await this.contactService.updateContact(id, body);
+  }
+
+  @UseGuards(JwtGuard)
+  @Delete('/:id')
+  async deleteContact(@Param('id', ParseIntPipe) id: number){
+    return await this.contactService.deleteContact(id);
   }
 }

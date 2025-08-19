@@ -43,21 +43,78 @@ export class ContactService {
     }
   }
 
-  async createContact(userId: number, body: CreateContactDto): Promise<ContactEntity | undefined> {
+  async createContact(
+    userId: number,
+    body: CreateContactDto,
+  ): Promise<ContactEntity | undefined> {
     try {
-        const newContact = await this.prisma.contacts.create({
-            data: {
-                name: body.name,
-                lastname: body.lastname,
-                email: body.email,
-                phone: body.phone,
-                address: body.address,
-                userId
-            }
-        });
+      const newContact = await this.prisma.contacts.create({
+        data: {
+          name: body.name,
+          lastname: body.lastname,
+          email: body.email,
+          phone: body.phone,
+          address: body.address,
+          userId,
+        },
+      });
 
-        return newContact;
+      return newContact;
     } catch (error) {
+      if (error instanceof Error)
+        throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async updateContact(
+    contactId: number,
+    body: CreateContactDto,
+  ): Promise<ContactEntity | undefined> {
+    try {
+      const contact = await this.prisma.contacts.findUnique({
+        where: {
+          id: contactId,
+        },
+      });
+      if (!contact) throw new NotFoundException('Contact not found');
+      const updateContact = await this.prisma.contacts.update({
+        where: {
+          id: contactId,
+        },
+        data: {
+          name: body.name,
+          lastname: body.lastname,
+          email: body.email,
+          phone: body.phone,
+          address: body.address,
+        },
+      });
+      return updateContact;
+    } catch (error) {
+      if (error instanceof NotFoundException)
+        throw new NotFoundException(error.message);
+      if (error instanceof Error)
+        throw new InternalServerErrorException(error.message);
+    }
+  }
+
+  async deleteContact(contactId: number) {
+    try {
+      const contact = await this.prisma.contacts.findUnique({
+        where: {
+          id: contactId,
+        },
+      });
+      if (!contact) throw new NotFoundException('Contact not found');
+      const deleteContact = await this.prisma.contacts.delete({
+        where: {
+          id: contactId
+        }
+      });
+      return deleteContact;
+    } catch (error) {
+      if (error instanceof NotFoundException)
+        throw new NotFoundException(error.message);
       if (error instanceof Error)
         throw new InternalServerErrorException(error.message);
     }
